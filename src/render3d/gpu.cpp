@@ -100,6 +100,7 @@ SDL_Renderer* createGpuRenderer(SDL_Window* window, bool ourFormats, bool featur
     const bool aniso = features && !(only && std::strcmp(only, "clamp") == 0);
     SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, clamp);
     SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN, aniso);
+    SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_D3D12_ALLOW_FEWER_RESOURCE_SLOTS_BOOLEAN, true);
     SDL_Renderer* r = SDL_CreateRendererWithProperties(p);
     SDL_DestroyProperties(p);
     if (r) {

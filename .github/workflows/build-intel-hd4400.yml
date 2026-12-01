@@ -1,0 +1,46 @@
+name: OpenD2K Intel HD 4400
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-intel-hd4400.yml'
+      - 'src/render3d/gpu.cpp'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure
+        shell: pwsh
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+          -DD2K_DXIL=ON -DD2K_FETCH_ZLIB=ON
+          -DD2K_APP_NAME=OpenD2K
+          -DD2K_TEST_DATA_DIR=no-game-data
+      - name: Build
+        run: cmake --build build -j 4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Package
+        run: cmake --install build --prefix dist/OpenD2K
+      - name: Add test launcher
+        shell: pwsh
+        run: |
+          @'
+          @echo off
+          cd /d "%~dp0"
+          set SDL_GPU_DRIVER=direct3d12
+          set D2K_GPU_FEATURES=0
+          d2k.exe
+          '@ | Set-Content dist/OpenD2K/Test-Intel-HD4400.cmd -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenD2K-Intel-HD4400-x64
+          path: dist/OpenD2K

@@ -26,6 +26,12 @@ namespace dxil {
 }
 #endif
 
+#if defined(D2K_HAVE_DXBC)
+namespace dxbc {
+#include "shaders_dxbc.inc"
+}
+#endif
+
 namespace {
 
 struct Blob {
@@ -41,14 +47,22 @@ struct Entry {
 #if defined(D2K_HAVE_DXIL)
     Blob dxil;
 #endif
+#if defined(D2K_HAVE_DXBC)
+    Blob dxbc;
+#endif
 };
 
 #if defined(D2K_HAVE_DXIL)
-#define D2K_SHADER(id, stage, msl)                                                                     \
-    Entry { #id, stage, msl, {spirv::kSpirv_##id, sizeof spirv::kSpirv_##id}, {dxil::kDxil_##id, sizeof dxil::kDxil_##id} }
+#define D2K_DXIL_BLOB(id) , {dxil::kDxil_##id, sizeof dxil::kDxil_##id}
 #else
-#define D2K_SHADER(id, stage, msl) Entry { #id, stage, msl, {spirv::kSpirv_##id, sizeof spirv::kSpirv_##id} }
+#define D2K_DXIL_BLOB(id)
 #endif
+#if defined(D2K_HAVE_DXBC)
+#define D2K_DXBC_BLOB(id) , {dxbc::kDxbc_##id, sizeof dxbc::kDxbc_##id}
+#else
+#define D2K_DXBC_BLOB(id)
+#endif
+#define D2K_SHADER(id, stage, msl) Entry { #id, stage, msl, {spirv::kSpirv_##id, sizeof spirv::kSpirv_##id} D2K_DXIL_BLOB(id) D2K_DXBC_BLOB(id) }
 
 // terrain3_fs = everything of the designed terrain's source before its fragment function (the
 // shared structs, noise, anti-tiled sampling, shadows) + the faithful body.
@@ -133,7 +147,7 @@ const Entry& entryFor(ShaderId id) {
 
 SDL_GPUShaderFormat pickFormat(SDL_GPUDevice* dev) {
     const SDL_GPUShaderFormat have = dev ? SDL_GetGPUShaderFormats(dev) & builtShaderFormats() : 0;
-    for (SDL_GPUShaderFormat f : {SDL_GPU_SHADERFORMAT_MSL, SDL_GPU_SHADERFORMAT_DXIL, SDL_GPU_SHADERFORMAT_SPIRV})
+    for (SDL_GPUShaderFormat f : {SDL_GPU_SHADERFORMAT_MSL, SDL_GPU_SHADERFORMAT_DXIL, SDL_GPU_SHADERFORMAT_DXBC, SDL_GPU_SHADERFORMAT_SPIRV})
         if (have & f) return f;
     return SDL_GPU_SHADERFORMAT_INVALID;
 }
@@ -144,6 +158,9 @@ SDL_GPUShaderFormat builtShaderFormats() {
     SDL_GPUShaderFormat f = SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV;
 #if defined(D2K_HAVE_DXIL)
     f |= SDL_GPU_SHADERFORMAT_DXIL;
+#endif
+#if defined(D2K_HAVE_DXBC)
+    f |= SDL_GPU_SHADERFORMAT_DXBC;
 #endif
     return f;
 }
@@ -170,6 +187,11 @@ SDL_GPUShader* createShader(SDL_GPUDevice* dev, ShaderId id, Uint32 samplers, Ui
     } else if (format == SDL_GPU_SHADERFORMAT_DXIL) {
         ci.code = e.dxil.code;
         ci.code_size = e.dxil.size;
+#endif
+#if defined(D2K_HAVE_DXBC)
+    } else if (format == SDL_GPU_SHADERFORMAT_DXBC) {
+        ci.code = e.dxbc.code;
+        ci.code_size = e.dxbc.size;
 #endif
     } else {
         SDL_Log("3D: no shader format for GPU driver %s", dev ? SDL_GetGPUDeviceDriver(dev) : "none");

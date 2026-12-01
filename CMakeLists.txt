@@ -381,6 +381,8 @@ target_include_directories(d2k_frontend PRIVATE third_party/cgltf)
 # DXIL for Direct3D 12 when dxc is available (Windows SDK / Vulkan SDK; cmake/CompileShadersDXIL.cmake).
 include(cmake/CompileShadersDXIL.cmake)
 d2k_dxil_shaders(d2k_frontend)
+include(cmake/CompileShadersDXBC.cmake)
+d2k_dxbc_shaders(d2k_frontend)
 
 if(D2K_IOS)
     include(cmake/IOSApp.cmake)

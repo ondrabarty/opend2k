@@ -21,9 +21,11 @@ jobs:
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
-          -DD2K_DXIL=ON -DD2K_FETCH_ZLIB=ON
+          -DD2K_DXIL=ON -DD2K_DXBC=ON -DD2K_FETCH_SDL=ON -DD2K_FETCH_ZLIB=ON
           -DD2K_APP_NAME=OpenD2K
           -DD2K_TEST_DATA_DIR=no-game-data
+      - name: Patch SDL renderer for DXBC
+        run: python tools/patch_sdl_dxbc.py build
       - name: Build
         run: cmake --build build -j 4
       - name: Test

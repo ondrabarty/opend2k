@@ -102,6 +102,9 @@ SDL_Renderer* createGpuRenderer(SDL_Window* window, bool ourFormats, bool featur
     SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, clamp);
     SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN, aniso);
     SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_D3D12_ALLOW_FEWER_RESOURCE_SLOTS_BOOLEAN, true);
+    const char* debug = std::getenv("D2K_GPU_DEBUG");
+    SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, debug && debug[0] == '1');
+    SDL_Log("R4: creating GPU renderer (debug=%d)", debug && debug[0] == '1');
     SDL_Renderer* r = SDL_CreateRendererWithProperties(p);
     SDL_DestroyProperties(p);
     if (r) {

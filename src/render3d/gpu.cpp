@@ -92,7 +92,7 @@ SDL_Renderer* createGpuRenderer(SDL_Window* window, bool ourFormats, bool featur
         const SDL_GPUShaderFormat f = builtShaderFormats();
         SDL_SetBooleanProperty(p, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN, (f & SDL_GPU_SHADERFORMAT_SPIRV) != 0);
         SDL_SetBooleanProperty(p, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN, (f & SDL_GPU_SHADERFORMAT_DXIL) != 0);
-        SDL_SetBooleanProperty(p, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN, (f & SDL_GPU_SHADERFORMAT_DXBC) != 0);
+        SDL_SetBooleanProperty(p, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN, (f & SDL_GPU_SHADERFORMAT_DXBC) != 0);
         SDL_SetBooleanProperty(p, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN, (f & SDL_GPU_SHADERFORMAT_MSL) != 0);
     }
     // D2K_GPU_FEATURES=clamp / aniso: only that one (diagnosing a driver that breaks with the other).

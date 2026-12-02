@@ -383,6 +383,12 @@ include(cmake/CompileShadersDXIL.cmake)
 d2k_dxil_shaders(d2k_frontend)
 include(cmake/CompileShadersDXBC.cmake)
 d2k_dxbc_shaders(d2k_frontend)
+if(WIN32 AND D2K_DXBC STREQUAL "ON")
+    add_executable(gpu_probe tools/gpu_probe.cpp)
+    target_link_libraries(gpu_probe PRIVATE SDL3::SDL3)
+    install(TARGETS gpu_probe RUNTIME DESTINATION .)
+endif()
+
 
 if(D2K_IOS)
     include(cmake/IOSApp.cmake)

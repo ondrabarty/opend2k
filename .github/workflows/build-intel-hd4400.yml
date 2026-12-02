@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/build-intel-hd4400.yml'
       - 'src/render3d/gpu.cpp'
+      - 'src/platform/main.cpp'
 permissions:
   contents: read
 jobs:

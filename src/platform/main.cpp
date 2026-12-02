@@ -10,6 +10,19 @@
 #include "platform/options.hpp"
 
 #include <SDL3/SDL_main.h>
+#include <cstdio>
+#include <cstdlib>
+#include <csignal>
+#include <exception>
+#ifdef _WIN32
+#include <crtdbg.h>
+#endif
+
+static SDL_AssertState SDLCALL diagnosticAssert(const SDL_AssertData* data, void*) {
+    std::fprintf(stderr, "R5 SDL assertion: %s at %s:%d (%s)\n", data->condition, data->filename, data->linenum, data->function);
+    std::fflush(stderr);
+    return SDL_ASSERTION_ABORT;
+}
 
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
@@ -37,6 +50,9 @@ static void restartWithoutMallocLargeCache(char** argv) {
 #endif
 
 int main(int argc, char** argv) {
+    SDL_SetAssertionHandler(diagnosticAssert, nullptr);
+    std::signal(SIGABRT, [](int) { std::fprintf(stderr, "R5: SIGABRT\n"); std::fflush(stderr); });
+    std::set_terminate([] { try { if (auto e = std::current_exception()) std::rethrow_exception(e); } catch (const std::exception& e) { std::fprintf(stderr, "R5 terminate: %s\n", e.what()); } catch (...) { std::fprintf(stderr, "R5 terminate: unknown exception\n"); } std::fflush(stderr); std::abort(); });
 #if defined(__APPLE__) && TARGET_OS_OSX
     restartWithoutMallocLargeCache(argv);
 #endif

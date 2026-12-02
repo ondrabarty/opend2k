@@ -6,6 +6,8 @@ on:
       - '.github/workflows/build-intel-hd4400.yml'
       - 'src/render3d/gpu.cpp'
       - 'src/platform/main.cpp'
+      - 'tools/gpu_probe.cpp'
+      - 'CMakeLists.txt'
 permissions:
   contents: read
 jobs:
